@@ -54,23 +54,39 @@ export default function App() {
     notify.timer = window.setTimeout(() => setToast(''), 3600);
   }, []);
 
-  const login = async (candidate) => {
-    setLoginError('');
-    try {
-      const response = await fetch('/api/auth', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ token: candidate })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Login failed');
-      sessionStorage.setItem('nightfall-token', candidate);
-      setToken(candidate);
-      setAuthenticated(true);
-    } catch (error) {
-      setLoginError(error.message || 'Unable to authenticate');
+const login = async (candidate) => {
+  setLoginError('');
+
+  const tokenValue = candidate.trim();
+
+  if (!tokenValue) {
+    setLoginError('Please enter your Dashboard Token.');
+    return;
+  }
+
+  try {
+    const response = await fetch('/api/auth', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ token: tokenValue })
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.error || `Login failed (${response.status})`);
     }
-  };
+
+    sessionStorage.setItem('nightfall-token', tokenValue);
+    setToken(tokenValue);
+    setAuthenticated(true);
+  } catch (error) {
+    console.error('[NIGHTFALL LOGIN]', error);
+    setLoginError(error.message || 'Unable to connect to the server.');
+  }
+};
 
   useEffect(() => {  
     if (!token) return;
@@ -211,7 +227,9 @@ export default function App() {
             <label>Dashboard token</label>
             <input type="password" value={loginValue} onChange={event => setLoginValue(event.target.value)} placeholder="Paste DASHBOARD_TOKEN" autoComplete="current-password" />
             {loginError && <div className="form-error">{loginError}</div>}
-            <button className="primary full" type="submit">Unlock dashboard <span>↗</span></button>
+            <button className="primary full" type="submit">
+  Unlock Dashboard <span>↗</span>
+</button>
           </form>
           <div className="login-foot"><span className="dot green" /> Private control channel · Token protected</div>
         </div>
@@ -312,7 +330,7 @@ function FleetPage({ license, licenseInput, setLicenseInput, activatePremium, bo
         <div className="form-actions"><button className="primary" onClick={startFleet} disabled={busyConnect || botState === 'STOPPING' || botState === 'CONNECTING'}>{busyConnect || botState === 'CONNECTING' ? 'Starting…' : '＋ Start client batch'}</button><button className="secondary" onClick={cancelConnect} disabled={botState !== 'CONNECTING'}>Cancel pending</button></div>
         <p className="hint">Offline-mode test servers only. No online-authentication bypass. Start small: each client consumes memory and server resources.</p>
       </section>
-      <section className="panel premium-panel"><div className="panel-head"><div><h3>NIGHTFALL Premium</h3><p>{license.premium ? `Premium active · up to ${license.maxBots} clients` : 'Free edition · up to 20 clients'}</p></div><span className="panel-chip">{license.premium ? 'ACTIVE' : 'UPGRADE'}</span></div>{!license.premium && <><div className="field"><label>Premium license token</label><input value={licenseInput} onChange={event => setLicenseInput(event.target.value)} placeholder="Paste your license token" /></div><button className="primary full" onClick={activatePremium} disabled={!licenseInput.trim()}>Activate premium</button><p className="hint">Premium unlocks up to 100 paced test clients and Follow a player.</p><button className="secondary full premium-contact-button" onClick={openPremiumContact}>✦ Explore Premium · Contact NIGHTFALL</button></>}</section>
+      <section className="panel premium-panel"><div className="panel-head"><div><h3>NIGHTFALL Premium</h3><p>{license.premium ? `Premium active · up to ${license.maxBots} clients` : 'Free edition · up to 20 clients'}</p></div><span className="panel-chip">{license.premium ? 'ACTIVE' : 'UPGRADE'}</span></div>{!license.premium && <><div className="field"><label>Premium license token</label><input value={licenseInput} onChange={event => setLicenseInput(event.target.value)} placeholder="Paste your license token" /></div><button className="primary full" onClick={activatePremium} disabled={!licenseInput.trim()}>Activate premium</button><p className="hint">Premium s up to 100 paced test clients and Follow a player.</p><button className="secondary full premium-contact-button" onClick={openPremiumContact}>✦ Explore Premium · Contact NIGHTFALL</button></>}</section>
       <section className="panel fleet-summary"><div className="panel-head"><div><h3>Fleet summary</h3><p>Current worker state</p></div></div><div className="fleet-big-number">{bots.length}<span> / {license.maxBots || 20}</span></div><div className="fleet-progress"><i style={{ width: `${Math.min(100, bots.length / (license.maxBots || 20) * 100)}%` }} /></div><div className="summary-pair"><span>Online / logged in</span><b>{bots.filter(bot => ['ONLINE', 'LOGGED IN'].includes(bot.status)).length}</b></div><div className="summary-pair"><span>Connecting / pending</span><b>{bots.filter(bot => bot.status === 'CONNECTING').length}</b></div><div className="summary-pair"><span>Errors</span><b className="danger-text">{bots.filter(bot => bot.status === 'ERROR').length}</b></div><button className="danger-outline full" onClick={disconnectAll} disabled={!bots.length && botState !== 'CONNECTING'}>Disconnect all clients</button></section>
     </div>
     <section className="panel table-panel"><div className="panel-head table-heading"><div><h3>Connected clients <span className="count-pill">{bots.length}</span></h3><p>Select clients to control as a group. No selection means no bulk action.</p></div><div className="table-actions"><button className="secondary small" onClick={selectAll}>{selected.length === bots.length && bots.length ? 'Clear selection' : 'Select all'}</button><button className="secondary small" onClick={disconnectSelected} disabled={!selected.length}>Disconnect selected</button><button className="secondary small" onClick={inventory} disabled={!selected.length}>View inventory</button></div></div>
@@ -325,7 +343,7 @@ function MovementPage({ premium, selected, roamForm, setRoamForm, followTarget, 
   return <>
     <PageHeading eyebrow="IN-WORLD CONTROLS" title="Movement & actions" description="Apply movement and interaction commands to selected clients." action={<span className="selection-count">{selected.length} selected</span>} />
     <div className="content-grid movement-grid"><section className="panel"><div className="panel-head"><div><h3>Random roaming</h3><p>Choose changing nearby destinations with pathfinding.</p></div><span className="panel-chip good">PATHFINDER</span></div><div className="field"><label>Roaming radius</label><div className="input-suffix"><input type="number" min="8" max="128" value={roamForm.radius} onChange={event => setRoamForm(old => ({ ...old, radius: event.target.value }))} /><span>blocks</span></div></div><div className="form-grid two"><div className="field"><label>Minimum pause</label><div className="input-suffix"><input type="number" min="12" max="120" value={roamForm.minDelaySeconds} onChange={event => setRoamForm(old => ({ ...old, minDelaySeconds: event.target.value }))} /><span>sec</span></div></div><div className="field"><label>Maximum pause</label><div className="input-suffix"><input type="number" min="18" max="180" value={roamForm.maxDelaySeconds} onChange={event => setRoamForm(old => ({ ...old, maxDelaySeconds: event.target.value }))} /><span>sec</span></div></div></div><button className="primary full" onClick={() => withSelection('bot:roam', { radius: Number(roamForm.radius), minDelaySeconds: Number(roamForm.minDelaySeconds), maxDelaySeconds: Number(roamForm.maxDelaySeconds) })}>Start random roaming</button></section>
-      <section className="panel"><div className="panel-head"><div><h3>Follow a player</h3><p>{premium ? 'Follow players currently visible to selected clients.' : 'Premium feature · unlock with a license.'}</p></div><span className="panel-chip">{premium ? 'UNLOCKED' : 'PREMIUM'}</span></div><div className="field"><label>Player username</label><input disabled={!premium} value={followTarget} onChange={event => setFollowTarget(event.target.value)} placeholder="PlayerName" list="visible-players" /><datalist id="visible-players">{players.map(player => <option key={player.username} value={player.username} />)}</datalist></div><button className={premium ? "secondary full" : "primary full premium-locked-button"} onClick={premium ? () => withSelection('bot:follow', { target: followTarget }) : openPremiumContact}>{premium ? 'Follow player' : '🔒 Unlock Follow Player · Get Premium'}</button><div className="visible-players"><div className="mini-label">VISIBLE PLAYER LIST</div>{players.length ? players.slice(0, 8).map(player => <div className="player-row" key={player.username}><span className="player-avatar">{player.username.slice(0, 1)}</span><b>{player.username}</b><small>{player.position}</small></div>) : <div className="empty-inline">No players currently visible to connected clients.</div>}</div></section>
+      <section className="panel"><div className="panel-head"><div><h3>Follow a player</h3><p>{premium ? 'Follow players currently visible to selected clients.' : 'Premium feature ·  with a license.'}</p></div><span className="panel-chip">{premium ? 'UNLOCKED' : 'PREMIUM'}</span></div><div className="field"><label>Player username</label><input disabled={!premium} value={followTarget} onChange={event => setFollowTarget(event.target.value)} placeholder="PlayerName" list="visible-players" /><datalist id="visible-players">{players.map(player => <option key={player.username} value={player.username} />)}</datalist></div><button className={premium ? "secondary full" : "primary full premium-locked-button"} onClick={premium ? () => withSelection('bot:follow', { target: followTarget }) : openPremiumContact}>{premium ? 'Follow player' : '🔒 Unlock Follow Player · Get Premium'}</button><div className="visible-players"><div className="mini-label">VISIBLE PLAYER LIST</div>{players.length ? players.slice(0, 8).map(player => <div className="player-row" key={player.username}><span className="player-avatar">{player.username.slice(0, 1)}</span><b>{player.username}</b><small>{player.position}</small></div>) : <div className="empty-inline">No players currently visible to connected clients.</div>}</div></section>
       <section className="panel action-panel">
   <div className="panel-head">
     <div>
