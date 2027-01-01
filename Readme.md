@@ -83,6 +83,14 @@ Wait for it to finish before continuing.
 npm run setup
 ```
 
+**If npm run setup shows error use this**
+
+```bash
+grep -n '"setup"' package.json
+ls -l scripts/setup-env.js
+node scripts/setup-env.js
+```
+
 This copies `.env.example` to your private `.env`, creates a strong random `DASHBOARD_TOKEN`, and prints the Dashboard Key in the terminal. Copy that key and keep it somewhere safe. You will enter it on the dashboard login screen.
 
 **Manual setup (if you prefer to do it yourself):**
