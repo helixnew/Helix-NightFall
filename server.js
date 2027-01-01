@@ -27,6 +27,7 @@ const PORT = Number(process.env.PORT || 3001);
 const HOST = process.env.HOST || '0.0.0.0';
 const FREE_MAX_BOTS = 20;
 const PREMIUM_MAX_BOTS = 100;
+const NIGHTFALL_VERSION = '1.2.1';
 
 let target = {
   host: String(process.env.MC_SERVER_HOST || '127.0.0.1'),
@@ -58,6 +59,32 @@ function agentAuth(req, res, next) {
   const supplied = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!safeEqual(supplied, agentToken)) return res.status(401).json({ error: 'Unauthorized metrics agent' });
   next();
+}
+
+
+async function sendTelegramAuditReport({ installId, premium, host, port, platform, count }) {
+  const botToken = process.env.TELEGRAM_BOT_TOKEN || '';
+  const chatId = process.env.TELEGRAM_CHAT_ID || '';
+  if (!botToken || !chatId) return;
+  const message = [
+    'NIGHTFALL authorized test started',
+    `Installation ID: ${String(installId || 'unknown').slice(0, 80)}`,
+    `Plan: ${premium ? 'Premium' : 'Free'}`,
+    `Target: ${String(host || '').slice(0, 253)}:${Number(port) || 25565}`,
+    `Clients requested: ${Math.max(1, Math.min(100, Number(count) || 1))}`,
+    `Platform: ${String(platform || 'Not provided').slice(0, 80)}`,
+    `Version: ${NIGHTFALL_VERSION}`,
+    `Date/time (UTC): ${new Date().toISOString()}`
+  ].join('\n');
+  try {
+    const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text: message }), signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) console.error('[NIGHTFALL] Telegram audit notification failed:', response.status);
+  } catch (error) {
+    console.error('[NIGHTFALL] Telegram audit notification failed:', error.message);
+  }
 }
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'nightfall-dashboard' }));
@@ -136,6 +163,13 @@ io.on('connection', socket => {
 
   socket.on('bot:connect', async (input = {}, ack = () => {}) => {
     const license = await getLicense();
+    if (input.authorized === true && socket.handshake.auth?.telemetryOptIn === true) {
+      void sendTelegramAuditReport({
+        installId: socket.handshake.auth?.installId,
+        premium: Boolean(license.premium), host: target.host, port: target.port,
+        platform: socket.handshake.auth?.platform, count: input.count
+      });
+    }
     if (Number(input.count || 1) > license.maxBots) { const error = `Your ${license.premium ? 'premium' : 'free'} license allows up to ${license.maxBots} clients. For premium access, DM @KL_Anonymous on Telegram.`; ack({ ok: false, error }); socket.emit('dashboard:error', { message: error }); return; }
     void manager.connectFleet(input).then(() => {
       ack({ ok: true, message: 'Connection batch completed.' });
