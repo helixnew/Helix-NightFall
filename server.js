@@ -8,7 +8,7 @@ import express from 'express';
 import { Server as SocketServer } from 'socket.io';
 import { pingMinecraft } from './mc-status.js';
 import { BotManager } from './bot-manager.js';
-import { readLicense, activateLicense } from './license.js';
+import { getLicense, activateLicense } from './license.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -67,20 +67,21 @@ app.post('/api/auth', (req, res) => {
   return res.status(401).json({ error: 'Incorrect dashboard token' });
 });
 
-app.get('/api/config', dashboardAuth, (_req, res) => {
+app.get('/api/config', dashboardAuth, async (_req, res) => {
+  const license = await getLicense();
   res.json({
     target,
-    ...readLicense(),
-    maxBots: readLicense().maxBots,
+    ...license,
+    maxBots: license.maxBots,
     minGapSeconds: 2,
     metricsAgentConfigured: Boolean(agentToken),
     statusRefreshSeconds: 3
   });
 });
 
-app.post('/api/license/activate', dashboardAuth, (req, res) => {
-  try { const license = activateLicense(req.body?.licenseToken); return res.json({ ok: true, license }); }
-  catch (error) { return res.status(400).json({ error: error.message || 'License activation failed' }); }
+app.post('/api/license/activate', dashboardAuth, async (req, res) => {
+  try { const license = await activateLicense(req.body?.licenseToken); return res.json({ ok: true, license }); }
+  catch (error) { return res.status(400).json({ ok: false, error: error.message || 'License activation failed' }); }
 });
 
 app.post('/api/agent/metrics', agentAuth, (req, res) => {
@@ -133,8 +134,8 @@ io.on('connection', socket => {
     void pollServerStatus();
   });
 
-  socket.on('bot:connect', (input = {}, ack = () => {}) => {
-    const license = readLicense();
+  socket.on('bot:connect', async (input = {}, ack = () => {}) => {
+    const license = await getLicense();
     if (Number(input.count || 1) > license.maxBots) { const error = `Your ${license.premium ? 'premium' : 'free'} license allows up to ${license.maxBots} clients. For premium access, DM @KL_Anonymous on Telegram.`; ack({ ok: false, error }); socket.emit('dashboard:error', { message: error }); return; }
     void manager.connectFleet(input).then(() => {
       ack({ ok: true, message: 'Connection batch completed.' });
@@ -151,8 +152,8 @@ io.on('connection', socket => {
     try { manager.roam(input || {}); }
     catch (error) { socket.emit('dashboard:error', { message: error.message }); }
   });
-  socket.on('bot:follow', input => {
-    if (!readLicense().followPlayer) { socket.emit('dashboard:error', { message: 'Follow a player is a Premium feature. DM @KL_Anonymous on Telegram for a license.' }); return; }
+  socket.on('bot:follow', async input => {
+    if (!(await getLicense()).followPlayer) { socket.emit('dashboard:error', { message: 'Follow a player is a Premium feature. DM @KL_Anonymous on Telegram for a license.' }); return; }
     try { manager.follow(input || {}); }
     catch (error) { socket.emit('dashboard:error', { message: error.message }); }
   });

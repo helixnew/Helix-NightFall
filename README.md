@@ -175,3 +175,7 @@ Issues and pull requests are welcome. Please include clear reproduction steps fo
 **NIGHTFALL — Test responsibly. Build confidently.**
 
 </div>
+
+
+## Premium licensing
+See [LICENSE-SETUP.md](LICENSE-SETUP.md). Premium keys are checked by the NIGHTFALL license API; never publish owner credentials.

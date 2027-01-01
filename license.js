@@ -1,37 +1,48 @@
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LICENSE_FILE = path.join(__dirname, '.nightfall-license.json');
-const PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAGgiJe1yRTLgiglmrjUKVSn3S+DyueUo+BTMoRdOLOfk=\n-----END PUBLIC KEY-----\n`;
+const API_URL = (process.env.NIGHTFALL_LICENSE_API || 'https://nightfall-license-api.yt0premium0102.workers.dev').replace(/\/$/, '');
+const FREE = Object.freeze({ premium: false, tier: 'free', maxBots: 20, followPlayer: false, expiresAt: null });
+let cached = { value: FREE, checkedAt: 0 };
+const CACHE_MS = 30_000;
+const OFFLINE_GRACE_MS = 5 * 60_000;
 
-export function readLicense() {
-  try {
-    const saved = JSON.parse(fs.readFileSync(LICENSE_FILE, 'utf8'));
-    return verifyLicense(saved.token);
-  } catch { return { premium: false, tier: 'free', maxBots: 20, followPlayer: false }; }
+function loadToken() {
+  try { return String(JSON.parse(fs.readFileSync(LICENSE_FILE, 'utf8')).token || '').trim(); }
+  catch { return ''; }
 }
-
-export function verifyLicense(token) {
-  try {
-    const [payloadPart, signaturePart, extra] = String(token || '').trim().split('.');
-    if (!payloadPart || !signaturePart || extra) throw new Error('Malformed license');
-    const payloadBytes = Buffer.from(payloadPart, 'base64url');
-    const signature = Buffer.from(signaturePart, 'base64url');
-    if (!crypto.verify(null, payloadBytes, PUBLIC_KEY, signature)) throw new Error('Invalid signature');
-    const payload = JSON.parse(payloadBytes.toString('utf8'));
-    if (payload.product !== 'nightfall' || payload.tier !== 'premium') throw new Error('Wrong product or tier');
-    if (!Number.isFinite(payload.exp) || payload.exp * 1000 <= Date.now()) throw new Error('License expired');
-    if (!Number.isInteger(payload.maxBots) || payload.maxBots < 21 || payload.maxBots !== 100) throw new Error('Invalid licensed capacity');
-    return { premium: true, tier: 'premium', maxBots: payload.maxBots, followPlayer: true, expiresAt: new Date(payload.exp * 1000).toISOString() };
-  } catch { return { premium: false, tier: 'free', maxBots: 20, followPlayer: false }; }
+async function requestLicense(route, token) {
+  const response = await fetch(`${API_URL}${route}`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ token }), signal: AbortSignal.timeout(8000)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.ok) throw new Error(data.error || 'License could not be verified.');
+  if (data.product !== 'nightfall' || data.tier !== 'premium' || data.maxBots !== 100 || data.followPlayer !== true) throw new Error('The license service returned invalid NIGHTFALL entitlements.');
+  return { premium: true, tier: 'premium', maxBots: 100, followPlayer: true, expiresAt: data.expiresAt || null };
 }
-
-export function activateLicense(token) {
-  const license = verifyLicense(token);
-  if (!license.premium) throw new Error('Invalid or expired NIGHTFALL premium token. Contact @KL_Anonymous on Telegram.');
-  fs.writeFileSync(LICENSE_FILE, JSON.stringify({ token: String(token).trim() }, null, 2), { mode: 0o600 });
+export async function getLicense({ force = false } = {}) {
+  const token = loadToken();
+  if (!token) { cached = { value: FREE, checkedAt: Date.now() }; return FREE; }
+  if (!force && Date.now() - cached.checkedAt < CACHE_MS) return cached.value;
+  try {
+    const value = await requestLicense('/v1/verify', token);
+    cached = { value, checkedAt: Date.now() };
+    return value;
+  } catch (error) {
+    if (Date.now() - cached.checkedAt <= OFFLINE_GRACE_MS && cached.value.premium) return cached.value;
+    cached = { value: FREE, checkedAt: Date.now() };
+    return FREE;
+  }
+}
+export async function activateLicense(token) {
+  const clean = String(token || '').trim();
+  if (!clean) throw new Error('Paste your NIGHTFALL license key first.');
+  const license = await requestLicense('/v1/activate', clean);
+  fs.writeFileSync(LICENSE_FILE, JSON.stringify({ token: clean }, null, 2), { mode: 0o600 });
+  cached = { value: license, checkedAt: Date.now() };
   return license;
 }

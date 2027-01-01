@@ -1,6 +1,6 @@
 {
   "name": "nightfall-minecraft-dashboard",
-  "version": "1.1.3",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,7 +10,7 @@
     "dev": "concurrently -k \"node server.js\" \"vite --host 0.0.0.0\"",
     "build": "vite build",
     "start": "node server.js",
-    "check": "node --check server.js && node --check bot-manager.js && node --check mc-status.js && node --check agent.js && node --check license.js && node --check scripts/issue-license.js"
+    "check": "node --check server.js && node --check bot-manager.js && node --check mc-status.js && node --check agent.js && node --check license.js"
   },
   "dependencies": {
     "dotenv": "^16.4.7",
