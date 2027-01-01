@@ -11,7 +11,7 @@ if (!keyPath || !Number.isInteger(days) || days < 1 || days > 3650) {
 }
 const privateKey = fs.readFileSync(keyPath);
 const payload = Buffer.from(JSON.stringify({
-  product: 'helix', tier: 'premium', maxBots: 100,
+  product: 'nightfall', tier: 'premium', maxBots: 100,
   exp: Math.floor(Date.now() / 1000) + days * 86400,
   licenseId: crypto.randomUUID(), nonce: crypto.randomUUID()
 }));

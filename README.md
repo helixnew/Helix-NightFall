@@ -1,6 +1,7 @@
 <div align="center">
 
-# ⚡ HELIX
+# 🌙 NIGHTFALL
+
 ### Minecraft Java Server Test Dashboard
 
 **A clean dashboard for monitoring your server and managing authorized test clients.**
@@ -40,7 +41,7 @@ cp .env.example .env
 ```
 
 5. Open `.env` in the Explorer. Replace `DASHBOARD_TOKEN` with a long private value. Save the file.
-6. Start Helix:
+6. Start NIGHTFALL:
 
 ```bash
 npm run dev
@@ -113,7 +114,7 @@ cp .env.example .env
 nano .env
 ```
 
-Set a private `DASHBOARD_TOKEN`, save the file, then start Helix:
+Set a private `DASHBOARD_TOKEN`, save the file, then start NIGHTFALL:
 
 ```bash
 npm run dev
@@ -145,14 +146,14 @@ npm start         # Start the production server after building
 
 ## 🛡️ Safety, permission & disclaimer
 
-**Use Helix only on Minecraft servers that you own or have explicit permission to test.** Get approval from the server owner before connecting test clients, and follow any limits they provide. Do not use Helix to disrupt services, evade bans or authentication, bypass anti-cheat, or interfere with other players.
+**Use NIGHTFALL only on Minecraft servers that you own or have explicit permission to test.** Get approval from the server owner before connecting test clients, and follow any limits they provide. Do not use NIGHTFALL to disrupt services, evade bans or authentication, bypass anti-cheat, or interfere with other players.
 
-Helix is provided **as-is and at your own risk**. You are responsible for how you use it and for obtaining the required permissions. The developers and maintainers are not responsible for misuse, unauthorized activity, service disruption, data loss, or damage resulting from use of this tool. This notice does not remove any rights or responsibilities that cannot legally be excluded.
+NIGHTFALL is provided **as-is and at your own risk**. You are responsible for how you use it and for obtaining the required permissions. The developers and maintainers are not responsible for misuse, unauthorized activity, service disruption, data loss, or damage resulting from use of this tool. This notice does not remove any rights or responsibilities that cannot legally be excluded.
 
 ## 🔒 Keep your files private
 
 - **Never upload `.env`** — it contains your dashboard secrets.
-- Never publish private keys, customer license tokens, or `.helix-license.json`.
+- Never publish private keys, customer license tokens, or `.nightfall-license.json`.
 - Do not commit `node_modules/` or `dist/`.
 - Keep your dashboard private; do not expose it to the public internet without appropriate access controls.
 
@@ -171,6 +172,6 @@ Issues and pull requests are welcome. Please include clear reproduction steps fo
 
 <div align="center">
 
-**HELIX — Test responsibly. Build confidently.**
+**NIGHTFALL — Test responsibly. Build confidently.**
 
 </div>

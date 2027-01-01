@@ -8,7 +8,7 @@ const token = process.env.AGENT_TOKEN;
 const intervalMs = Math.max(2000, Number(process.env.AGENT_INTERVAL_MS || 3000));
 
 if (!endpoint || !token) {
-  console.error('Set AGENT_URL and AGENT_TOKEN before running the Helix metrics agent.');
+  console.error('Set AGENT_URL and AGENT_TOKEN before running the NIGHTFALL metrics agent.');
   process.exit(1);
 }
 
@@ -102,9 +102,9 @@ async function sendMetrics() {
       const message = await response.text().catch(() => '');
       throw new Error(`Dashboard returned ${response.status}: ${message.slice(0, 160)}`);
     }
-    console.log(`[HELIX AGENT] sent CPU ${metrics.cpuPercent.toFixed(1)}%, RX ${formatRate(metrics.rxBps)}, TX ${formatRate(metrics.txBps)}`);
+    console.log(`[NIGHTFALL AGENT] sent CPU ${metrics.cpuPercent.toFixed(1)}%, RX ${formatRate(metrics.rxBps)}, TX ${formatRate(metrics.txBps)}`);
   } catch (error) {
-    console.error(`[HELIX AGENT] ${error.message || error}`);
+    console.error(`[NIGHTFALL AGENT] ${error.message || error}`);
   } finally {
     busy = false;
   }
@@ -116,6 +116,6 @@ function formatRate(bytesPerSecond) {
   return `${Math.round(bytesPerSecond)} B/s`;
 }
 
-console.log(`[HELIX AGENT] Monitoring ${os.hostname()} -> ${endpoint}`);
+console.log(`[NIGHTFALL AGENT] Monitoring ${os.hostname()} -> ${endpoint}`);
 await sendMetrics();
 setInterval(() => void sendMetrics(), intervalMs);

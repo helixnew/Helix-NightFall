@@ -11,7 +11,7 @@ const NAV = [
 const emptyStatus = { online: false, error: 'Waiting for server check' };
 
 export default function App() {
-  const [token, setToken] = useState(sessionStorage.getItem('helix-token') || '');
+  const [token, setToken] = useState(sessionStorage.getItem('nightfall-token') || '');
   const [authenticated, setAuthenticated] = useState(false);
   const [loginValue, setLoginValue] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -33,7 +33,7 @@ export default function App() {
   const [licenseInput, setLicenseInput] = useState('');
   const [connectForm, setConnectForm] = useState({
     count: 2,
-    prefix: 'Helix',
+    prefix: 'NIGHTFALL',
     gapSeconds: 2,
     authorized: false,
     autoAuth: false,
@@ -62,7 +62,7 @@ export default function App() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Login failed');
-      sessionStorage.setItem('helix-token', candidate);
+      sessionStorage.setItem('nightfall-token', candidate);
       setToken(candidate);
       setAuthenticated(true);
     } catch (error) {
@@ -85,7 +85,7 @@ export default function App() {
         setAuthenticated(true);
       })
       .catch(() => {
-        sessionStorage.removeItem('helix-token');
+        sessionStorage.removeItem('nightfall-token');
         setAuthenticated(false);
       });
     return () => { alive = false; };
@@ -191,9 +191,9 @@ export default function App() {
     return (
       <div className="login-shell">
         <div className="login-card">
-          <div className="brand-mark large">H</div>
+          <div className="brand-mark large">N</div>
           <div className="eyebrow">MINECRAFT OPERATIONS</div>
-          <h1>Helix <span>Control Center</span></h1>
+          <h1>NIGHTFALL <span>Control Center</span></h1>
           <p className="muted">Sign in with the dashboard token printed by your Node.js server.</p>
           <form onSubmit={event => { event.preventDefault(); login(loginValue); }}>
             <label>Dashboard token</label>
@@ -210,7 +210,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div className="brand-row"><div className="brand-mark">H</div><div><strong>HELIX</strong><small>CONTROL CENTER</small></div></div>
+        <div className="brand-row"><div className="brand-mark">N</div><div><strong>NIGHTFALL</strong><small>CONTROL CENTER</small></div></div>
         <div className="workspace-label">WORKSPACE</div>
         <nav>
           {NAV.map(item => (
@@ -226,12 +226,12 @@ export default function App() {
           <div className="server-dotline"><span className={`dot ${status.online ? 'green' : 'red'}`} />{status.online ? 'Online' : 'Offline'}</div>
           <div className="server-host" title={`${target.host}:${target.port}`}>{target.host || 'No host selected'}:{target.port}</div>
         </div>
-        <button className="logout-button" onClick={() => { sessionStorage.removeItem('helix-token'); setAuthenticated(false); setToken(''); }}>↪ <span>Lock dashboard</span></button>
+        <button className="logout-button" onClick={() => { sessionStorage.removeItem('nightfall-token'); setAuthenticated(false); setToken(''); }}>↪ <span>Lock dashboard</span></button>
       </aside>
 
       <main className="main-area">
         <header className="topbar">
-          <div className="breadcrumb"><span>HELIX</span><b>/</b>{NAV.find(item => item.id === activePage)?.label}</div>
+          <div className="breadcrumb"><span>NIGHTFALL</span><b>/</b>{NAV.find(item => item.id === activePage)?.label}</div>
           <div className="topbar-right">
             <div className="connection-pill"><span className={`dot ${socket?.connected ? 'green' : 'amber'}`} />{socket?.connected ? 'LIVE CONNECTION' : 'RECONNECTING'}</div>
             <div className="avatar">HX</div>
@@ -268,7 +268,7 @@ function OverviewPage({ status, target, bots, activeBotCount, logs, setTarget, s
   const failed = bots.filter(bot => ['ERROR', 'KICKED', 'DISCONNECTED'].includes(String(bot.status).toUpperCase())).length;
   const recent = logs.slice(0, 6);
   return <>
-    <PageHeading eyebrow="HELIX 1.1 · COMMAND CENTER" title="Your server at a glance" description="The essentials in one place: server reachability, connected test clients, and recent events." action={<span className={`status-badge ${status.online ? 'online' : 'offline'}`}><span className="dot" />{status.online ? 'SERVER ONLINE' : 'SERVER OFFLINE'}</span>} />
+    <PageHeading eyebrow="NIGHTFALL 1.1.3 · COMMAND CENTER" title="Your server at a glance" description="The essentials in one place: server reachability, connected test clients, and recent events." action={<span className={`status-badge ${status.online ? 'online' : 'offline'}`}><span className="dot" />{status.online ? 'SERVER ONLINE' : 'SERVER OFFLINE'}</span>} />
     <section className="server-target-card">
       <div className="target-title"><div className="target-icon">⌘</div><div><strong>Minecraft server</strong><small>Enter the address of the server you are authorized to test.</small></div></div>
       <div className="target-fields"><input aria-label="Server host" value={hostDraft} onChange={event => setHostDraft(event.target.value)} placeholder="play.example.net" /><span>:</span><input aria-label="Server port" className="port-input" value={portDraft} onChange={event => setPortDraft(event.target.value)} inputMode="numeric" /><button className="primary" onClick={() => { const next = { host: hostDraft.trim(), port: portDraft }; setTarget(next); setMonitorTarget(next); }}>Save server</button></div>
@@ -299,7 +299,7 @@ function FleetPage({ license, licenseInput, setLicenseInput, activatePremium, bo
         <div className="form-actions"><button className="primary" onClick={startFleet} disabled={busyConnect || botState === 'STOPPING' || botState === 'CONNECTING'}>{busyConnect || botState === 'CONNECTING' ? 'Starting…' : '＋ Start client batch'}</button><button className="secondary" onClick={cancelConnect} disabled={botState !== 'CONNECTING'}>Cancel pending</button></div>
         <p className="hint">Offline-mode test servers only. No online-authentication bypass. Start small: each client consumes memory and server resources.</p>
       </section>
-      <section className="panel premium-panel"><div className="panel-head"><div><h3>Helix Premium</h3><p>{license.premium ? `Premium active · up to ${license.maxBots} clients` : 'Free edition · up to 20 clients'}</p></div><span className="panel-chip">{license.premium ? 'ACTIVE' : 'UPGRADE'}</span></div>{!license.premium && <><div className="field"><label>Premium license token</label><input value={licenseInput} onChange={event => setLicenseInput(event.target.value)} placeholder="Paste your license token" /></div><button className="primary full" onClick={activatePremium} disabled={!licenseInput.trim()}>Activate premium</button><p className="hint">Premium unlocks up to 100 paced test clients and Follow a player. To purchase, DM <b>@KL_Anonymous</b> on Telegram.</p></>}</section>
+      <section className="panel premium-panel"><div className="panel-head"><div><h3>NIGHTFALL Premium</h3><p>{license.premium ? `Premium active · up to ${license.maxBots} clients` : 'Free edition · up to 20 clients'}</p></div><span className="panel-chip">{license.premium ? 'ACTIVE' : 'UPGRADE'}</span></div>{!license.premium && <><div className="field"><label>Premium license token</label><input value={licenseInput} onChange={event => setLicenseInput(event.target.value)} placeholder="Paste your license token" /></div><button className="primary full" onClick={activatePremium} disabled={!licenseInput.trim()}>Activate premium</button><p className="hint">Premium unlocks up to 100 paced test clients and Follow a player. To purchase, DM <b>@KL_Anonymous</b> on Telegram.</p></>}</section>
       <section className="panel fleet-summary"><div className="panel-head"><div><h3>Fleet summary</h3><p>Current worker state</p></div></div><div className="fleet-big-number">{bots.length}<span> / {license.maxBots || 20}</span></div><div className="fleet-progress"><i style={{ width: `${Math.min(100, bots.length / (license.maxBots || 20) * 100)}%` }} /></div><div className="summary-pair"><span>Online / logged in</span><b>{bots.filter(bot => ['ONLINE', 'LOGGED IN'].includes(bot.status)).length}</b></div><div className="summary-pair"><span>Connecting / pending</span><b>{bots.filter(bot => bot.status === 'CONNECTING').length}</b></div><div className="summary-pair"><span>Errors</span><b className="danger-text">{bots.filter(bot => bot.status === 'ERROR').length}</b></div><button className="danger-outline full" onClick={disconnectAll} disabled={!bots.length && botState !== 'CONNECTING'}>Disconnect all clients</button></section>
     </div>
     <section className="panel table-panel"><div className="panel-head table-heading"><div><h3>Connected clients <span className="count-pill">{bots.length}</span></h3><p>Select clients to control as a group. No selection means no bulk action.</p></div><div className="table-actions"><button className="secondary small" onClick={selectAll}>{selected.length === bots.length && bots.length ? 'Clear selection' : 'Select all'}</button><button className="secondary small" onClick={disconnectSelected} disabled={!selected.length}>Disconnect selected</button><button className="secondary small" onClick={inventory} disabled={!selected.length}>View inventory</button></div></div>

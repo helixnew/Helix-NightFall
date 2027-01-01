@@ -18,7 +18,7 @@ const io = new SocketServer(server, { cors: { origin: false }, maxHttpBufferSize
 let dashboardToken = process.env.DASHBOARD_TOKEN || '';
 if (!dashboardToken || dashboardToken === 'replace_with_a_long_random_secret') {
   dashboardToken = crypto.randomBytes(32).toString('hex');
-  console.log('\n[HELIX] No DASHBOARD_TOKEN configured. Temporary dashboard token:');
+  console.log('\n[NIGHTFALL] No DASHBOARD_TOKEN configured. Temporary dashboard token:');
   console.log(dashboardToken);
   console.log('Set DASHBOARD_TOKEN in .env before exposing the dashboard.\n');
 }
@@ -60,7 +60,7 @@ function agentAuth(req, res, next) {
   next();
 }
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'helix-dashboard' }));
+app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'nightfall-dashboard' }));
 
 app.post('/api/auth', (req, res) => {
   if (safeEqual(req.body?.token, dashboardToken)) return res.json({ ok: true });
@@ -212,14 +212,14 @@ if (fs.existsSync(distPath)) {
 }
 
 server.listen(PORT, HOST, () => {
-  console.log(`[HELIX] Dashboard server listening on http://${HOST}:${PORT}`);
-  console.log(`[HELIX] Free capacity: ${FREE_MAX_BOTS}; premium capacity: ${PREMIUM_MAX_BOTS}; minimum connection gap: 2 seconds.`);
+  console.log(`[NIGHTFALL] Dashboard server listening on http://${HOST}:${PORT}`);
+  console.log(`[NIGHTFALL] Free capacity: ${FREE_MAX_BOTS}; premium capacity: ${PREMIUM_MAX_BOTS}; minimum connection gap: 2 seconds.`);
   void pollServerStatus();
   setInterval(() => void pollServerStatus(), 5000).unref();
 });
 
 async function shutdown() {
-  console.log('[HELIX] Shutting down...');
+  console.log('[NIGHTFALL] Shutting down...');
   await manager.shutdown();
   io.close();
   server.close(() => process.exit(0));

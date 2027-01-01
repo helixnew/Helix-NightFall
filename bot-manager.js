@@ -93,9 +93,9 @@ export class BotManager {
     const host = String(input.host || '').trim();
     const port = Number(input.port || 25565);
     const count = Number(input.count || 1);
-    const prefix = String(input.prefix || 'Helix')
+    const prefix = String(input.prefix || 'NIGHTFALL')
       .replace(/[^A-Za-z0-9_]/g, '')
-      .slice(0, 10) || 'Helix';
+      .slice(0, 10) || 'NIGHTFALL';
 
     const gapSeconds = Math.max(
       2,
@@ -736,7 +736,7 @@ export class BotManager {
       entry.status = 'DISCONNECTING';
 
       try {
-        if (entry.bot) entry.bot.quit('Helix dashboard disconnect');
+        if (entry.bot) entry.bot.quit('NIGHTFALL dashboard disconnect');
         else this.bots.delete(username);
       } catch {
         this.bots.delete(username);
@@ -765,7 +765,7 @@ export class BotManager {
       entry.status = 'DISCONNECTING';
 
       try {
-        if (entry.bot) entry.bot.quit('Helix dashboard shutdown');
+        if (entry.bot) entry.bot.quit('NIGHTFALL dashboard shutdown');
         else this.bots.delete(username);
       } catch {
         this.bots.delete(username);
