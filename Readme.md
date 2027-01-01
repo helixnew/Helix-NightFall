@@ -82,7 +82,7 @@ Wait for it to finish before continuing.
 ```bash
 npm run setup
 ```
-**Important**
+**Important Click to see reference screenshot**
 ![NIGHTFALL Dashboard](screenshots/dashboardkey.jpg)
 
 -- This key is important always copy this and keep it safe somewhere and you can use again -- 
@@ -122,7 +122,7 @@ DASHBOARD_TOKEN=PASTE_YOUR_GENERATED_VALUE_HERE
 
 Save `.env`. Do not include quotes or spaces around the value. If `.env` already exists, do not overwrite it; keep your existing key. The automatic setup also leaves an existing `.env` unchanged.
 
-**If your file picker cannot show `.env.example`:** dotfiles are hidden on some systems. In VS Code/Codespaces use the terminal commands above, or enable “Show Hidden Files” in the file explorer. You can also create `.env` by copying the contents of `.env.example` manually.
+**If your file picker cannot show `.env.example`:** dotfiles are hidden on some systems. In VS Code/Codespaces use the terminal commands above, or enable “Show Hidden Files” in the file explor er. You can also create `.env` by copying the contents of `.env.example` manually.
 
 ### Step 5 — Start NIGHTFALL 
 - After first setup , next time onwards you only need to run this cmd
@@ -133,7 +133,7 @@ npm run dev
 
 Keep this terminal running while you use the dashboard. The development server starts the backend on port `3001` and the Vite dashboard on port `5173`.
 
-**Important**
+**Important Click to see reference screenshot**
 ![NIGHTFALL Dashboard](screenshots/dashboardview.jpg)
 -- Paste the key that you copied here... --
 
