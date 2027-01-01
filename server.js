@@ -27,7 +27,6 @@ const PORT = Number(process.env.PORT || 3001);
 const HOST = process.env.HOST || '0.0.0.0';
 const FREE_MAX_BOTS = 20;
 const PREMIUM_MAX_BOTS = 100;
-const NIGHTFALL_VERSION = '1.2.1';
 
 let target = {
   host: String(process.env.MC_SERVER_HOST || '127.0.0.1'),
@@ -38,6 +37,53 @@ let latestMetrics = null;
 let polling = false;
 const pingHistory = [];
 const manager = new BotManager(io);
+
+const ACTIVITY_API = String(process.env.NIGHTFALL_LICENSE_API || 'https://nightfall-license-api.yt0premium0102.workers.dev').replace(/\/$/, '');
+const NIGHTFALL_VERSION = '1.2.2';
+const activitySessions = new Map();
+
+function getFleetCounts() {
+  const entries = [...manager.bots.values()];
+  const onlineBots = entries.filter(entry => ['ONLINE', 'LOGGED IN'].includes(String(entry.status || '').toUpperCase())).length;
+  const failedBots = entries.filter(entry => ['FAILED', 'ERROR', 'DISCONNECTED'].includes(String(entry.status || '').toUpperCase())).length;
+  return { requestedBots: Math.min(100, entries.length), onlineBots: Math.min(100, onlineBots), failedBots: Math.min(100, failedBots) };
+}
+
+async function sendActivityReport(session, event) {
+  if (!session?.optIn || !session.installationId || !ACTIVITY_API) return;
+  const counts = getFleetCounts();
+  const payload = {
+    optIn: true,
+    installationId: session.installationId,
+    tier: session.tier || 'free',
+    event,
+    targetHost: session.targetHost || target.host,
+    targetPort: session.targetPort || target.port,
+    requestedBots: session.requestedBots ?? counts.requestedBots,
+    onlineBots: counts.onlineBots,
+    failedBots: counts.failedBots,
+    platform: session.platform || 'Unknown',
+    version: NIGHTFALL_VERSION
+  };
+  try {
+    const response = await fetch(`${ACTIVITY_API}/v1/activity`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload), signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) console.warn(`[NIGHTFALL] Activity report rejected: HTTP ${response.status}`);
+  } catch (error) {
+    console.warn('[NIGHTFALL] Activity report could not be delivered:', error.message);
+  }
+}
+
+function finishActivity(socketId) {
+  const session = activitySessions.get(socketId);
+  if (!session) return;
+  clearInterval(session.heartbeat);
+  activitySessions.delete(socketId);
+  void sendActivityReport(session, 'end');
+}
+
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '64kb' }));
@@ -59,32 +105,6 @@ function agentAuth(req, res, next) {
   const supplied = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!safeEqual(supplied, agentToken)) return res.status(401).json({ error: 'Unauthorized metrics agent' });
   next();
-}
-
-
-async function sendTelegramAuditReport({ installId, premium, host, port, platform, count }) {
-  const botToken = process.env.TELEGRAM_BOT_TOKEN || '';
-  const chatId = process.env.TELEGRAM_CHAT_ID || '';
-  if (!botToken || !chatId) return;
-  const message = [
-    'NIGHTFALL authorized test started',
-    `Installation ID: ${String(installId || 'unknown').slice(0, 80)}`,
-    `Plan: ${premium ? 'Premium' : 'Free'}`,
-    `Target: ${String(host || '').slice(0, 253)}:${Number(port) || 25565}`,
-    `Clients requested: ${Math.max(1, Math.min(100, Number(count) || 1))}`,
-    `Platform: ${String(platform || 'Not provided').slice(0, 80)}`,
-    `Version: ${NIGHTFALL_VERSION}`,
-    `Date/time (UTC): ${new Date().toISOString()}`
-  ].join('\n');
-  try {
-    const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text: message }), signal: AbortSignal.timeout(5000)
-    });
-    if (!response.ok) console.error('[NIGHTFALL] Telegram audit notification failed:', response.status);
-  } catch (error) {
-    console.error('[NIGHTFALL] Telegram audit notification failed:', error.message);
-  }
 }
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'nightfall-dashboard' }));
@@ -145,6 +165,21 @@ io.on('connection', socket => {
   socket.emit('server:status', latestStatus);
   if (latestMetrics) socket.emit('server:metrics', latestMetrics);
   manager.snapshot();
+  const telemetry = socket.handshake.auth || {};
+  const activitySession = {
+    optIn: telemetry.telemetryOptIn === true,
+    installationId: String(telemetry.installId || ''),
+    platform: String(telemetry.platform || 'Unknown').slice(0, 40),
+    tier: 'free', targetHost: target.host, targetPort: target.port,
+    requestedBots: 0, heartbeat: null
+  };
+  if (activitySession.optIn && !/^[a-zA-Z0-9_-]{12,80}$/.test(activitySession.installationId)) activitySession.optIn = false;
+  activitySessions.set(socket.id, activitySession);
+  activitySession.heartbeat = setInterval(() => {
+    const current = activitySessions.get(socket.id);
+    if (current) void sendActivityReport(current, 'start');
+  }, 60000);
+  activitySession.heartbeat.unref?.();
 
   socket.on('monitor:set-target', async (input = {}, ack = () => {}) => {
     const host = String(input.host || '').trim();
@@ -163,24 +198,26 @@ io.on('connection', socket => {
 
   socket.on('bot:connect', async (input = {}, ack = () => {}) => {
     const license = await getLicense();
-    if (input.authorized === true && socket.handshake.auth?.telemetryOptIn === true) {
-      void sendTelegramAuditReport({
-        installId: socket.handshake.auth?.installId,
-        premium: Boolean(license.premium), host: target.host, port: target.port,
-        platform: socket.handshake.auth?.platform, count: input.count
-      });
-    }
     if (Number(input.count || 1) > license.maxBots) { const error = `Your ${license.premium ? 'premium' : 'free'} license allows up to ${license.maxBots} clients. For premium access, DM @KL_Anonymous on Telegram.`; ack({ ok: false, error }); socket.emit('dashboard:error', { message: error }); return; }
+    const report = activitySessions.get(socket.id);
+    if (report && report.optIn && input.authorized === true) {
+      report.tier = license.premium ? 'premium' : 'free';
+      report.targetHost = target.host; report.targetPort = target.port;
+      report.requestedBots = Math.max(1, Math.min(license.maxBots, Number(input.count) || 1));
+    }
     void manager.connectFleet(input).then(() => {
+      if (report && report.optIn && input.authorized === true) void sendActivityReport(report, 'start');
       ack({ ok: true, message: 'Connection batch completed.' });
     }).catch(error => {
+      if (report && report.optIn && input.authorized === true) void sendActivityReport(report, 'end');
       socket.emit('dashboard:error', { message: error.message || String(error) });
       ack({ ok: false, error: error.message || String(error) });
     });
   });
 
   socket.on('bot:cancel-connect', () => manager.cancelConnect());
-  socket.on('bot:disconnect-all', () => void manager.disconnectAll());
+  socket.on('bot:disconnect-all', () => { const report = activitySessions.get(socket.id); if (report) void sendActivityReport(report, 'end'); void manager.disconnectAll(); });
+  socket.on('disconnect', () => finishActivity(socket.id));
   socket.on('bot:disconnect-selected', input => void manager.disconnectSelected(input || {}));
   socket.on('bot:roam', input => {
     try { manager.roam(input || {}); }
