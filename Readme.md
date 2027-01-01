@@ -119,7 +119,8 @@ Save `.env`. Do not include quotes or spaces around the value. If `.env` already
 
 **If your file picker cannot show `.env.example`:** dotfiles are hidden on some systems. In VS Code/Codespaces use the terminal commands above, or enable “Show Hidden Files” in the file explorer. You can also create `.env` by copying the contents of `.env.example` manually.
 
-### Step 5 — Start NIGHTFALL
+### Step 5 — Start NIGHTFALL 
+- After first step only this cmd need to run
 
 ```bash
 npm run dev
