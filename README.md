@@ -4,178 +4,133 @@
 
 ### Minecraft Java Server Test Dashboard
 
-**A clean dashboard for monitoring your server and managing authorized test clients.**
+A dashboard for monitoring your Minecraft server and managing authorized test clients.
 
-[![Version](https://img.shields.io/badge/version-1.1.3-20c979?style=for-the-badge)](https://github.com/)
-[![Node](https://img.shields.io/badge/Node.js-20%2B-43853d?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
-[![License](https://img.shields.io/badge/license-see_repository-64748b?style=for-the-badge)](LICENSE)
+**Version 1.2.1 · Node.js 20+**
 
 </div>
 
 ---
 
-## ✨ Features
+## Features
 
-- **Server overview** — status, version, player count and connection details.
-- **Client fleet** — connect, monitor and disconnect test clients.
-- **Player tools** — movement, roaming, crouching, chat and inventory controls.
-- **Activity log** — see connection events, kicks and errors.
-- **Free / Premium** — Free supports up to 20 clients; Premium supports up to 100 and unlocks Follow a player.
-- **Paced connections** — configurable connection interval from **2 to 30 seconds**.
+- Server status, version and player count.
+- Manage and monitor authorized test clients.
+- Player movement and available in-game controls.
+- Activity log for connection events and errors.
+- Free tier: up to 20 clients.
+- Premium tier: up to 100 clients and Follow Player.
+- Minimum connection interval: 2 seconds.
 
-## 🚀 Quick start
+## Quick start
 
-Choose your platform below. You only need to follow **one** set of instructions.
+Choose the instructions for your computer. You only need to follow one section.
 
-<details open>
-<summary><strong>☁️ GitHub Codespaces</strong></summary>
+### GitHub Codespaces
 
 1. Open this repository on GitHub.
-2. Select **Code → Codespaces → Create codespace on main**.
-3. Wait for the Codespace to open, then open **Terminal → New Terminal**.
-4. Copy and paste:
+2. Select **Code → Codespaces → Create codespace**.
+3. In the Codespaces terminal, run:
 
 ```bash
 npm install
-cp .env.example .env
+npm run setup
 ```
 
-5. Open `.env` in the Explorer. Replace `DASHBOARD_TOKEN` with a long private value. Save the file.
-6. Start NIGHTFALL:
+4. The setup command creates your private `.env` file and prints your personal **Dashboard Key**. Copy and save that key somewhere private.
+5. Start NIGHTFALL:
 
 ```bash
 npm run dev
 ```
 
-7. Open the **Ports** tab, find port **5173**, and click **Open in Browser**. Keep the port private unless you intentionally need to share dashboard access.
+6. Open the **Ports** tab, find port **5173**, and choose **Open in Browser**.
+7. On the NIGHTFALL login screen, paste the Dashboard Key printed in step 4.
 
-</details>
+### Windows (PowerShell)
 
-<details>
-<summary><strong>🪟 Windows (PowerShell)</strong></summary>
-
-**First install:**
-- Install [Git for Windows](https://git-scm.com/download/win).
-- Install [Node.js 20 or newer](https://nodejs.org/).
-
-Open **PowerShell** and paste these commands. Replace the repository URL with your GitHub repository URL:
+Install [Git for Windows](https://git-scm.com/download/win) and [Node.js 20 or newer](https://nodejs.org/). Then open PowerShell:
 
 ```powershell
 git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
 cd YOUR-REPOSITORY
 npm install
-Copy-Item .env.example .env
-notepad .env
-```
-
-In Notepad, replace `DASHBOARD_TOKEN` with a long private value, save, and close Notepad. Then run:
-
-```powershell
+npm run setup
 npm run dev
 ```
 
-Open **http://localhost:5173** in your browser.
+The setup command prints your Dashboard Key. Copy it, open **http://localhost:5173**, and paste it into the login screen.
 
-</details>
+### Linux
 
-<details>
-<summary><strong>🐧 Linux</strong></summary>
-
-Install [Node.js 20 or newer](https://nodejs.org/) and Git using your distribution's package manager. Then open a terminal and paste:
+Install Git and [Node.js 20 or newer](https://nodejs.org/) using your distribution's package manager. Then run:
 
 ```bash
 git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
 cd YOUR-REPOSITORY
 npm install
-cp .env.example .env
-nano .env
-```
-
-In `.env`, replace `DASHBOARD_TOKEN` with a long private value. Save and exit (`Ctrl+O`, Enter, `Ctrl+X` in nano). Then run:
-
-```bash
+npm run setup
 npm run dev
 ```
 
-Open **http://localhost:5173** in your browser.
+Copy the Dashboard Key printed by setup. Open **http://localhost:5173** and paste it into the login screen.
 
-</details>
+### macOS
 
-<details>
-<summary><strong>🍎 macOS</strong></summary>
-
-Install [Git](https://git-scm.com/downloads) and [Node.js 20 or newer](https://nodejs.org/). Open Terminal and run:
+Install [Git](https://git-scm.com/downloads) and [Node.js 20 or newer](https://nodejs.org/). Then open Terminal:
 
 ```bash
 git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
 cd YOUR-REPOSITORY
 npm install
-cp .env.example .env
-nano .env
-```
-
-Set a private `DASHBOARD_TOKEN`, save the file, then start NIGHTFALL:
-
-```bash
+npm run setup
 npm run dev
 ```
 
-Open **http://localhost:5173** in your browser.
+Copy the Dashboard Key printed by setup. Open **http://localhost:5173** and paste it into the login screen.
 
-</details>
+## Dashboard Key vs Premium License Key
 
-## 🔐 Free & Premium
+These are two different keys:
 
-| Feature | Free | Premium |
-|---|:---:|:---:|
-| Maximum test clients | 20 | 100 |
-| Follow a player | — | ✓ |
-| Server overview and activity log | ✓ | ✓ |
-| Movement and other available tools | ✓ | ✓ |
+- **Dashboard Key:** Each installation owner generates their own key by running `npm run setup`. It protects access to their dashboard. You do not issue this key to customers.
+- **Premium License Key:** A separate key issued by the NIGHTFALL owner. Users paste it into the Premium activation section to unlock Premium features.
 
-To ask about Premium access, message **@KL_Anonymous** on Telegram. Premium activation uses a license token entered inside the dashboard. Never share your token publicly.
+If `.env` already exists, `npm run setup` will not overwrite it or change its Dashboard Key. To create a fresh key, back up your existing `.env`, remove it, and run `npm run setup` again.
 
-## ⚙️ Useful commands
+## Premium access
+
+Premium supports up to 100 clients and Follow Player. To ask about a Premium license, contact **@KL_Anonymous** on Telegram. Never post a license token publicly. License activation requires an internet connection to the NIGHTFALL license API.
+
+## Useful commands
 
 ```bash
-npm run dev       # Start the dashboard for development
-npm run check     # Check backend JavaScript syntax
-npm run build     # Build the frontend for production
-npm start         # Start the production server after building
+npm run setup   # Create .env and generate a Dashboard Key (first run)
+npm run dev     # Start development dashboard
+npm run check   # Check backend JavaScript syntax
+npm run build   # Build frontend assets
+npm start       # Start production server after building
 ```
 
-## 🛡️ Safety, permission & disclaimer
+## Environment file (.env)
 
-**Use NIGHTFALL only on Minecraft servers that you own or have explicit permission to test.** Get approval from the server owner before connecting test clients, and follow any limits they provide. Do not use NIGHTFALL to disrupt services, evade bans or authentication, bypass anti-cheat, or interfere with other players.
+The repository includes `.env.example` as a template. `npm run setup` copies its settings into a new local `.env` and automatically generates a Dashboard Key. You normally do not need to edit `.env` manually.
 
-NIGHTFALL is provided **as-is and at your own risk**. You are responsible for how you use it and for obtaining the required permissions. The developers and maintainers are not responsible for misuse, unauthorized activity, service disruption, data loss, or damage resulting from use of this tool. This notice does not remove any rights or responsibilities that cannot legally be excluded.
+Never add your real `.env` to GitHub. The `.gitignore` file excludes it. The public license API URL is already configured in `.env.example`; do not put `OWNER_API_SECRET` in the public app.
 
-## 🔒 Keep your files private
+## Safety and permission
 
-- **Never upload `.env`** — it contains your dashboard secrets.
-- Never publish private keys, customer license tokens, or `.nightfall-license.json`.
-- Do not commit `node_modules/` or `dist/`.
-- Keep your dashboard private; do not expose it to the public internet without appropriate access controls.
+Use NIGHTFALL only on Minecraft servers you own or have explicit permission to test. Get approval from the server owner and respect their limits. Do not use it to disrupt services, evade bans or authentication, bypass anti-cheat, or interfere with other players.
 
-## 🧰 Requirements
+NIGHTFALL is provided as-is. You are responsible for obtaining permission and using it lawfully and safely.
 
-- Node.js **20 or newer**
+## Requirements
+
+- Node.js 20 or newer
 - npm
-- Internet access to install packages
+- Internet access to install packages and verify Premium licenses
 - A Minecraft Java server you own or are authorized to test
-
-## 🤝 Contributing
-
-Issues and pull requests are welcome. Please include clear reproduction steps for bugs and avoid posting passwords, tokens, server credentials, or other private information.
 
 ---
 
-<div align="center">
-
 **NIGHTFALL — Test responsibly. Build confidently.**
-
-</div>
-
-
-## Premium licensing
-See [LICENSE-SETUP.md](LICENSE-SETUP.md). Premium keys are checked by the NIGHTFALL license API; never publish owner credentials.
