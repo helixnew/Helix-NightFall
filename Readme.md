@@ -1,12 +1,12 @@
 <div align="center">
 
-# 🌙 NIGHTFALL
+#  ☢️ NIGHTFALL
 
-### MINECRAFT JAVA SERVER TEST DASHBOARD
+### MINECRAFT SERVER BOT ATTACK 
 
-**Monitor. Manage. Test responsibly.**
+**Manage Each and Every Bot responsibly.**
 
-A modern dashboard for Minecraft Java server status, authorized test-client management, activity monitoring, and premium fleet controls.
+A modern Minecraft Bot server attack, authorized Bot-client management, activity monitoring, and premium fleet controls.
 
 ![Version](https://img.shields.io/badge/version-1.2.1-7c3aed?style=for-the-badge)
 ![Node](https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)
@@ -18,7 +18,8 @@ A modern dashboard for Minecraft Java server status, authorized test-client mana
 
 ## ✦ What is NIGHTFALL?
 
-NIGHTFALL brings your Minecraft Java server testing and monitoring tools into one web dashboard. Check server availability, manage authorized test clients, view activity, and unlock additional fleet controls with a Premium license.
+NIGHTFALL is a free open-source Minecraft Bot server ddos tool and monitoring tools into one web dashboard. Check server Capability, manage authorized Bot clients, view activity, and unlock additional fleet controls with a Premium license.
+This Tool can attack a server with 100 bots at a time and make it lag / down the server , also allows you to send spam chats , access bot inventory , make bot move here and there and more...
 
 ### Feature overview
 
@@ -32,6 +33,7 @@ NIGHTFALL brings your Minecraft Java server testing and monitoring tools into on
 | Minimum connection interval | 2 seconds | 2 seconds |
 
 > Premium access is activated with a license key issued by the NIGHTFALL owner. A Dashboard Key is separate and is created by each installation owner.
+> Premium Access key --> [ @KL_Anonymous ] / [ https://t.me/KL_Anonymous?text=Hi%2C%20I%20am%20A%20NightFall%20DDoS%20user.I%20wish%20to%20have%20a%20Conversation%20with%20you%20about%20it%2C%20maybe%20Premium%20Purchase ]  --. in telegram.
 
 ## 🚀 Installation — start here
 
@@ -39,13 +41,12 @@ Choose **one** installation method below. All methods require **Node.js 20 or ne
 
 ### Step 1 — Get the project
 
-Replace `YOUR-GITHUB-USERNAME` and `YOUR-REPOSITORY` with the actual public GitHub account and repository name.
 
 **Windows PowerShell, macOS Terminal, or Linux terminal:**
 
 ```bash
-git clone https://github.com/YOUR-GITHUB-USERNAME/YOUR-REPOSITORY.git
-cd YOUR-REPOSITORY
+git clone https://github.com/helixnew/Helix-NightFall.git
+cd Helix-NightFall
 ```
 
 If you downloaded the project as a ZIP instead, extract it and open a terminal **inside the extracted project folder**. The folder must contain `package.json` and `.env.example`.
@@ -151,9 +152,9 @@ If the Codespace is stopped and recreated, its local files and `.env` may not pe
 | Key | What it does | Who creates it? |
 |---|---|---|
 | **Dashboard Key** | Protects access to one NIGHTFALL dashboard installation. | Each user creates their own using `npm run setup`. |
-| **Premium License Key** | Activates Premium entitlements (100 clients and Follow Player). | Issued by the NIGHTFALL owner. |
+| **Premium License Key** | Activates Premium entitlements (100 clients and Follow Player). | Issued by the NIGHTFALL owner [ HELIX ]. |
 
-Never send your Dashboard Key to the NIGHTFALL owner or other customers. Never publish either key.
+Never send your Dashboard Key to other. Never publish either key.
 
 ## 💎 Premium
 
