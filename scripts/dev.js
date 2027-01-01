@@ -9,8 +9,17 @@ const findPort = (start) => new Promise((resolve, reject) => {
     server.close(() => resolve(port));
   });
 });
+let apiPort = 3001;
 
-const apiPort = await findPort(3001);
+while (true) {
+  try {
+    apiPort = await findPort(apiPort);
+    break;
+  } catch (error) {
+    if (error.code !== 'EADDRINUSE') throw error;
+    apiPort++;
+  }
+}
 
 const env = {
   ...process.env,
