@@ -10,5 +10,3 @@ The dashboard contacts the NIGHTFALL Cloudflare license service when a key is ac
 
 The key is stored locally in `.nightfall-license.json` with restricted file permissions. Do not share that file or your key. To remove a key, stop the app and delete `.nightfall-license.json`.
 
-## Owner security
-The public app contains only the public license API URL. Never put `OWNER_API_SECRET`, owner scripts, Cloudflare credentials, or private keys in this public repository. Issue and revoke keys only from the separate private owner package. Rotate any owner secret that was ever pasted into chat or committed to Git.
