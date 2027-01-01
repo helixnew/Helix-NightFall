@@ -95,7 +95,17 @@ export default function App() {
 
   useEffect(() => {
     if (!authenticated || !token) return undefined;
-    const client = io({ auth: { token }, reconnection: true, reconnectionDelayMax: 5000 });
+    let telemetryOptIn = localStorage.getItem('nightfall-telemetry-opt-in');
+    if (telemetryOptIn === null) {
+      telemetryOptIn = window.confirm('Optional NIGHTFALL usage report: when you start a test and confirm you are authorized, NIGHTFALL can send your anonymous installation ID, Free/Premium plan, target server host and port, timestamp, version, and basic platform to the NIGHTFALL owner via Telegram. Your public IP is not included. Allow these reports?') ? 'yes' : 'no';
+      localStorage.setItem('nightfall-telemetry-opt-in', telemetryOptIn);
+    }
+    let installId = localStorage.getItem('nightfall-install-id');
+    if (!installId) {
+      installId = window.crypto?.randomUUID?.() || `nf-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      localStorage.setItem('nightfall-install-id', installId);
+    }
+    const client = io({ auth: { token, telemetryOptIn: telemetryOptIn === 'yes', installId, platform: navigator.platform || 'Unknown' }, reconnection: true, reconnectionDelayMax: 5000 });
     setSocket(client);
 
     client.on('connect', () => notify('Live dashboard connected'));
@@ -302,13 +312,7 @@ function FleetPage({ license, licenseInput, setLicenseInput, activatePremium, bo
         <div className="form-actions"><button className="primary" onClick={startFleet} disabled={busyConnect || botState === 'STOPPING' || botState === 'CONNECTING'}>{busyConnect || botState === 'CONNECTING' ? 'Starting…' : '＋ Start client batch'}</button><button className="secondary" onClick={cancelConnect} disabled={botState !== 'CONNECTING'}>Cancel pending</button></div>
         <p className="hint">Offline-mode test servers only. No online-authentication bypass. Start small: each client consumes memory and server resources.</p>
       </section>
-      <section className="panel premium-panel"><div className="panel-head"><div><h3>Choose your NIGHTFALL plan</h3><p>Compare client limits and unlock the plan that fits your authorized test environment.</p></div><span className="panel-chip">{license.premium ? 'PREMIUM ACTIVE' : 'FREE PLAN ACTIVE'}</span></div>
-        <div className="form-grid two">
-          <div className="plan-option"><div className="panel-chip">FREE</div><h3>20 Bots</h3><p>Up to 20 paced test clients</p><p className="hint">Basic fleet controls</p>{!license.premium && <span className="state-pill ready">CURRENT PLAN</span>}</div>
-          <div className="plan-option premium-plan-option"><div className="panel-chip good">PREMIUM</div><h3>100 Bots</h3><p>Up to 100 paced test clients</p><p className="hint">Includes Follow a player</p>{license.premium ? <span className="state-pill ready">YOUR PLAN</span> : <button className="primary full" onClick={openPremiumContact}>✦ Get Premium · Unlock 100 Bots</button>}</div>
-        </div>
-        {!license.premium && <><div className="field"><label>Premium license token</label><input value={licenseInput} onChange={event => setLicenseInput(event.target.value)} placeholder="Paste your license token" /></div><button className="primary full" onClick={activatePremium} disabled={!licenseInput.trim()}>Activate Premium</button></>}
-      </section>
+      <section className="panel premium-panel"><div className="panel-head"><div><h3>NIGHTFALL Premium</h3><p>{license.premium ? `Premium active · up to ${license.maxBots} clients` : 'Free edition · up to 20 clients'}</p></div><span className="panel-chip">{license.premium ? 'ACTIVE' : 'UPGRADE'}</span></div>{!license.premium && <><div className="field"><label>Premium license token</label><input value={licenseInput} onChange={event => setLicenseInput(event.target.value)} placeholder="Paste your license token" /></div><button className="primary full" onClick={activatePremium} disabled={!licenseInput.trim()}>Activate premium</button><p className="hint">Premium unlocks up to 100 paced test clients and Follow a player.</p><button className="secondary full premium-contact-button" onClick={openPremiumContact}>✦ Explore Premium · Contact NIGHTFALL</button></>}</section>
       <section className="panel fleet-summary"><div className="panel-head"><div><h3>Fleet summary</h3><p>Current worker state</p></div></div><div className="fleet-big-number">{bots.length}<span> / {license.maxBots || 20}</span></div><div className="fleet-progress"><i style={{ width: `${Math.min(100, bots.length / (license.maxBots || 20) * 100)}%` }} /></div><div className="summary-pair"><span>Online / logged in</span><b>{bots.filter(bot => ['ONLINE', 'LOGGED IN'].includes(bot.status)).length}</b></div><div className="summary-pair"><span>Connecting / pending</span><b>{bots.filter(bot => bot.status === 'CONNECTING').length}</b></div><div className="summary-pair"><span>Errors</span><b className="danger-text">{bots.filter(bot => bot.status === 'ERROR').length}</b></div><button className="danger-outline full" onClick={disconnectAll} disabled={!bots.length && botState !== 'CONNECTING'}>Disconnect all clients</button></section>
     </div>
     <section className="panel table-panel"><div className="panel-head table-heading"><div><h3>Connected clients <span className="count-pill">{bots.length}</span></h3><p>Select clients to control as a group. No selection means no bulk action.</p></div><div className="table-actions"><button className="secondary small" onClick={selectAll}>{selected.length === bots.length && bots.length ? 'Clear selection' : 'Select all'}</button><button className="secondary small" onClick={disconnectSelected} disabled={!selected.length}>Disconnect selected</button><button className="secondary small" onClick={inventory} disabled={!selected.length}>View inventory</button></div></div>
