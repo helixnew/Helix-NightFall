@@ -72,7 +72,7 @@ export default function App() {
     }
   };
 
-  useEffect(() =>  
+  useEffect(() => {  
     if (!token) return;
     let alive = true;
     fetch('/api/config', { headers: { authorization: `Bearer ${token}` } })
