@@ -82,6 +82,11 @@ Wait for it to finish before continuing.
 ```bash
 npm run setup
 ```
+**Important**
+![NIGHTFALL Dashboard](screenshots/dashboardkey.jpg)
+
+-- This key is important always copy this and keep it safe somewhere and you can use again -- 
+
 
 **If npm run setup shows error use this**
 
@@ -127,6 +132,10 @@ npm run dev
 ```
 
 Keep this terminal running while you use the dashboard. The development server starts the backend on port `3001` and the Vite dashboard on port `5173`.
+
+**Important**
+![NIGHTFALL Dashboard](screenshots/dashboardview.jpg)
+-- Paste the key that you copied here... --
 
 ### Step 6 — Open the dashboard and log in
 
