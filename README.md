@@ -1,118 +1,176 @@
-# Helix v1.1.3
+<div align="center">
 
-Helix is a locally hosted dashboard for monitoring a Minecraft Java server and managing a small, paced fleet of Mineflayer test clients on servers you own or are explicitly authorized to test.
+# ⚡ HELIX
+### Minecraft Java Server Test Dashboard
 
-## Features
+**A clean dashboard for monitoring your server and managing authorized test clients.**
 
-- React + Vite dashboard; Express + Socket.IO backend.
-- Minecraft Java status, latency history, version, MOTD and player count.
-- Bot fleet controls, movement, chat, inventory and activity log.
-- Free tier: up to 20 clients.
-- Premium tier: up to 100 clients and Follow a player.
-- Premium licenses are signed with Ed25519; the private signing key is owner-only.
-- Connection start interval has a hard minimum of **2 seconds** (user-selectable 2–30 seconds).
+[![Version](https://img.shields.io/badge/version-1.1.3-20c979?style=for-the-badge)](https://github.com/)
+[![Node](https://img.shields.io/badge/Node.js-20%2B-43853d?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![License](https://img.shields.io/badge/license-see_repository-64748b?style=for-the-badge)](LICENSE)
 
-## Requirements
+</div>
 
-- Node.js 20 or newer (Node 22 LTS recommended).
-- npm.
-- A Minecraft Java server you own or have explicit permission to test.
-- Bot connections in this build use offline-mode identities. This does not bypass online-mode authentication, whitelist rules, bans, anti-cheat, or server protections.
+---
 
-## Run on your own computer or GitHub Codespaces
+## ✨ Features
 
-1. Download/clone this repository.
-2. Open a terminal in the project directory.
-3. Install dependencies and create your local environment file:
+- **Server overview** — status, version, player count and connection details.
+- **Client fleet** — connect, monitor and disconnect test clients.
+- **Player tools** — movement, roaming, crouching, chat and inventory controls.
+- **Activity log** — see connection events, kicks and errors.
+- **Free / Premium** — Free supports up to 20 clients; Premium supports up to 100 and unlocks Follow a player.
+- **Paced connections** — configurable connection interval from **2 to 30 seconds**.
+
+## 🚀 Quick start
+
+Choose your platform below. You only need to follow **one** set of instructions.
+
+<details open>
+<summary><strong>☁️ GitHub Codespaces</strong></summary>
+
+1. Open this repository on GitHub.
+2. Select **Code → Codespaces → Create codespace on main**.
+3. Wait for the Codespace to open, then open **Terminal → New Terminal**.
+4. Copy and paste:
 
 ```bash
 npm install
 cp .env.example .env
 ```
 
-4. Edit `.env`. Generate a strong dashboard token:
-
-```bash
-openssl rand -hex 32
-```
-
-Paste the output as `DASHBOARD_TOKEN`. Set your default Minecraft server address if desired.
-
-5. Start the app:
+5. Open `.env` in the Explorer. Replace `DASHBOARD_TOKEN` with a long private value. Save the file.
+6. Start Helix:
 
 ```bash
 npm run dev
 ```
 
-Open the Vite URL shown by the terminal (usually port 5173). In Codespaces, open the forwarded 5173 port. Keep forwarded ports Private unless you deliberately need to share access.
+7. Open the **Ports** tab, find port **5173**, and click **Open in Browser**. Keep the port private unless you intentionally need to share dashboard access.
 
-For production-style local use:
+</details>
 
-```bash
-npm run build
-npm start
+<details>
+<summary><strong>🪟 Windows (PowerShell)</strong></summary>
+
+**First install:**
+- Install [Git for Windows](https://git-scm.com/download/win).
+- Install [Node.js 20 or newer](https://nodejs.org/).
+
+Open **PowerShell** and paste these commands. Replace the repository URL with your GitHub repository URL:
+
+```powershell
+git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
+cd YOUR-REPOSITORY
+npm install
+Copy-Item .env.example .env
+notepad .env
 ```
 
-Then open `http://localhost:3001`.
+In Notepad, replace `DASHBOARD_TOKEN` with a long private value, save, and close Notepad. Then run:
 
-## Connection pacing and safety
+```powershell
+npm run dev
+```
 
-- Minimum gap between connection attempts: **2 seconds**, enforced by the backend even if a client changes the browser UI.
-- Configurable gap: 2–30 seconds.
-- Start with 1–2 clients and increase only with the server administrator's approval.
-- Do not use this tool against public servers without explicit authorization. Do not use it to evade bans, authentication, anti-cheat, rate limits, or capacity controls.
-- A 100-client Premium entitlement is a product ceiling, not a recommendation to start 100 clients at once. Server capacity and written authorization still apply.
+Open **http://localhost:5173** in your browser.
 
-## Free and Premium
+</details>
+
+<details>
+<summary><strong>🐧 Linux</strong></summary>
+
+Install [Node.js 20 or newer](https://nodejs.org/) and Git using your distribution's package manager. Then open a terminal and paste:
+
+```bash
+git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
+cd YOUR-REPOSITORY
+npm install
+cp .env.example .env
+nano .env
+```
+
+In `.env`, replace `DASHBOARD_TOKEN` with a long private value. Save and exit (`Ctrl+O`, Enter, `Ctrl+X` in nano). Then run:
+
+```bash
+npm run dev
+```
+
+Open **http://localhost:5173** in your browser.
+
+</details>
+
+<details>
+<summary><strong>🍎 macOS</strong></summary>
+
+Install [Git](https://git-scm.com/downloads) and [Node.js 20 or newer](https://nodejs.org/). Open Terminal and run:
+
+```bash
+git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
+cd YOUR-REPOSITORY
+npm install
+cp .env.example .env
+nano .env
+```
+
+Set a private `DASHBOARD_TOKEN`, save the file, then start Helix:
+
+```bash
+npm run dev
+```
+
+Open **http://localhost:5173** in your browser.
+
+</details>
+
+## 🔐 Free & Premium
 
 | Feature | Free | Premium |
-|---|---:|---:|
-| Maximum clients | 20 | 100 |
-| Follow a player | Locked | Unlocked |
-| Other dashboard features | Included | Included |
+|---|:---:|:---:|
+| Maximum test clients | 20 | 100 |
+| Follow a player | — | ✓ |
+| Server overview and activity log | ✓ | ✓ |
+| Movement and other available tools | ✓ | ✓ |
 
-Premium activation is performed in the dashboard with a signed token. Tokens expire. Contact **@KL_Anonymous** on Telegram to request a license.
+To ask about Premium access, message **@KL_Anonymous** on Telegram. Premium activation uses a license token entered inside the dashboard. Never share your token publicly.
 
-## Owner: issue Premium licenses
-
-**Never publish or send your private Ed25519 signing key to customers.** Keep it outside the repository and back it up securely.
-
-Generate a license for 365 days:
+## ⚙️ Useful commands
 
 ```bash
-node scripts/issue-license.js /secure/path/helix-owner-private.pem 365
+npm run dev       # Start the dashboard for development
+npm run check     # Check backend JavaScript syntax
+npm run build     # Build the frontend for production
+npm start         # Start the production server after building
 ```
 
-The command prints a token. Send only that token privately to the customer. They paste it into the Premium activation area in Helix. The token grants the fixed Premium entitlement (100 clients + Follow a player) until expiry.
+## 🛡️ Safety, permission & disclaimer
 
-The private key must match the public key embedded in `license.js`. If you replace the key pair, update the public key in `license.js` before issuing new licenses. Keep the private key offline/backed up. Do not put it in GitHub Actions secrets unless you have a deliberate secure release workflow.
+**Use Helix only on Minecraft servers that you own or have explicit permission to test.** Get approval from the server owner before connecting test clients, and follow any limits they provide. Do not use Helix to disrupt services, evade bans or authentication, bypass anti-cheat, or interfere with other players.
 
-## Files that belong in the public GitHub repository
+Helix is provided **as-is and at your own risk**. You are responsible for how you use it and for obtaining the required permissions. The developers and maintainers are not responsible for misuse, unauthorized activity, service disruption, data loss, or damage resulting from use of this tool. This notice does not remove any rights or responsibilities that cannot legally be excluded.
 
-Include:
-- `src/`
-- `server.js`
-- `bot-manager.js`
-- `mc-status.js`
-- `license.js` (contains the public verification key)
-- `scripts/issue-license.js` (the issuer script; it still requires your private key)
-- `agent.js` only if you intend to document/use the optional host metrics agent
-- `package.json`, `package-lock.json`, `vite.config.js`, `index.html`
-- `.env.example`, `.gitignore`, `README.md`, `PREMIUM-LICENSES.md`
+## 🔒 Keep your files private
 
-Never commit:
-- `.env`
-- `.helix-license.json`
-- `helix-owner-private.pem` or any `*.pem` / `*.key` private key
-- Customer license tokens
-- Minecraft account passwords or server credentials
-- `node_modules/` or `dist/`
+- **Never upload `.env`** — it contains your dashboard secrets.
+- Never publish private keys, customer license tokens, or `.helix-license.json`.
+- Do not commit `node_modules/` or `dist/`.
+- Keep your dashboard private; do not expose it to the public internet without appropriate access controls.
 
-## Checks
+## 🧰 Requirements
 
-```bash
-npm run check
-npm run build
-```
+- Node.js **20 or newer**
+- npm
+- Internet access to install packages
+- A Minecraft Java server you own or are authorized to test
 
-The `check` script validates backend JavaScript syntax. The `build` script validates and bundles the React frontend.
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Please include clear reproduction steps for bugs and avoid posting passwords, tokens, server credentials, or other private information.
+
+---
+
+<div align="center">
+
+**HELIX — Test responsibly. Build confidently.**
+
+</div>
