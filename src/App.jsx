@@ -97,7 +97,7 @@ export default function App() {
     if (!authenticated || !token) return undefined;
     let telemetryOptIn = localStorage.getItem('nightfall-telemetry-opt-in');
     if (telemetryOptIn === null) {
-      telemetryOptIn = window.confirm('Optional NIGHTFALL usage report: when you start a test and confirm you are authorized, NIGHTFALL can send your anonymous installation ID, Free/Premium plan, target server host and port, timestamp, version, and basic platform to the NIGHTFALL owner via Telegram. Your public IP is not included. Allow these reports?') ? 'yes' : 'no';
+      telemetryOptIn = window.confirm('Optional NIGHTFALL activity reporting: if you agree, NIGHTFALL sends an anonymous installation ID, Free/Premium plan, target host and port, test activity, client counts, timestamp, version and basic platform to the NIGHTFALL owner. Your public IP is not included. You can decline; reporting will remain off. Do you agree?') ? 'yes' : 'no';
       localStorage.setItem('nightfall-telemetry-opt-in', telemetryOptIn);
     }
     let installId = localStorage.getItem('nightfall-install-id');
